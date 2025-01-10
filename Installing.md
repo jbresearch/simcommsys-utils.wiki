@@ -1,0 +1,37 @@
+The recommended method to use `simcommsys-utils` is to install it using [Poetry](https://python-poetry.org/).
+
+On Ubuntu 22.04 or 24.04, Poetry should be installed globally (outside of a venv) using `apt`:
+``` bash
+sudo apt-get install -y python3-poetry
+```
+
+`simcommsys-utils` can be added to any Poetry project by running
+``` bash
+poetry add ssh://git@dsrg-ict.research.um.edu.mt:2222/simcommsys/simcommsys-utils.git
+```
+in the directory containing the project's `pyproject.toml`
+
+If you want to use `simcommsys-utils` within a project which does not have Python code (i.e. you are using Poetry simply to access `simcommsys-utils`), you can use the following `pyproject.toml` as a template for your project:
+``` toml
+[tool.poetry]
+name = "simulations"
+version = "0.1.0"
+description = "Repo for Simcommsys simulations"
+# change this to your name and email
+authors = ["Mark Mizzi <mark.mizzi.19@um.edu.mt>"]
+# license you are using with your project
+license = "GPLv2"
+# location of README
+readme = "README"
+# Indicates to poetry that this project is not a Python package
+# i.e. we are using Poetry for dependency management only
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.10"
+simcommsys-utils = { git = "ssh://git@dsrg-ict.research.um.edu.mt:2222/simcommsys/simcommsys-utils.git" }
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+```
