@@ -1,8 +1,8 @@
 The recommended method to use `simcommsys-utils` is to install it using [Poetry](https://python-poetry.org/).
 
-On Ubuntu 22.04 or 24.04, Poetry should be installed globally (outside of a venv) using `apt`:
+On Ubuntu 22.04 or 24.04, Poetry should be installed globally (outside of a venv) using:
 ``` bash
-sudo apt-get install -y python3-poetry
+curl -sSL https://install.python-poetry.org | python3 -
 ```
 
 `simcommsys-utils` can be added to any Poetry project by running
