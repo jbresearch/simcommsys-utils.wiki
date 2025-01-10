@@ -6,4 +6,4 @@ Installation instructions may work for other distros, but these have not been te
 For installation instructions, see [Installation instructions](/installing)
 
 # Usage instructions
-For usage instructions, see [Usage instructions](/using)
+For usage instructions, see [Usage instructions](/usage)
