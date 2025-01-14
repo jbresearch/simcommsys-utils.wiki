@@ -48,10 +48,15 @@ The `alist` format was first introduced by MacKay as a memory-efficient represen
 
 For example, the parity check matrix of the 7-4 Hamming code is given by
 ``` txt
+# N M
 7 3
+# [max. no. of non-zeros in a column] [max. no. of non-zeros in a row]
 3 4
+# no. of non-zeros in each column
 2 2 2 3 1 1 1
+# no. of non-zeros in each row
 4 4 4
+# positions of non-zeros in each column
 1 2
 1 3
 2 3
@@ -59,6 +64,7 @@ For example, the parity check matrix of the 7-4 Hamming code is given by
 1
 2
 3
+# positions of non-zeros in each row
 1 2 4 5
 1 3 4 6
 2 3 4 7
@@ -100,7 +106,68 @@ When `--to-format` is `alist`, `simcommsys-utils convert-pchk` will check whethe
 
 ## `simcommsys` format
 
-`simcommsys` is the representation used internally by Simcommsys. It has some similarity with the `alist` format.
+`simcommsys` is the representation used internally by Simcommsys. It has some similarity with the `alist` format. For example a file containing:
+``` txt
+# Length (n) 
+7
+# Number of parity checks (m)
+3
+# Maximum col weight
+3
+# Maximum row weight
+4
+# Non-zero values (ones|random|provided)
+provided
+# Column weights
+7
+2 2 2 3 1 1 1
+# Row weights
+3
+4 4 4
+# Per column positions (and perhaps values)
+## Indices of non-zero elements in column 1
+2
+1 2
+## Values of non-zero elements in column 1
+2
+6 2
+## Indices of non-zero elements in column 2
+2
+1 3
+## Values of non-zero elements in column 2
+2
+3 7
+2
+2 3
+2
+4 5
+3
+1 2 3
+3
+7 3 3
+1
+1
+1
+1
+1
+2
+1
+5
+1
+3
+1
+3
+```
+represents the non-binary parity check matrix given above in `simcommsys` format.
+
+Note that unlike in `alist` format, each line containing a variable number of elements is preceded by a line with a single number indicating how many elements are present. Note that unlike the `alist` format, the per-row indices of non-zero elements are not included, as these can be derived from the per-column indices. Note also that unlike in Davy's format, non-binary elements are provided in a separate line beneath the line containing the corresponding indices.
+
+The line containing `provided` in the example above specifies how non-zero values of the parity check matrix are obtained and supports the following options:
+- `ones` means that every non-zero element in the parity check matrix is 1 (the field unit element).
+- `random` means that every non-zero element in the parity check matrix is a randomly selected non-zero element in the Galois field. If this option is chosen, the random seed must be specified in a separate line below it.
+- `provided` means that every non-zero element in the parity check matrix is specified in the file itself. Unless this option is specified, the file should NOT contain any rows with non-zero values, as shown in the example above.
+
+If `simcommsys` is the required output format, the two flags `--values-method` and `--random-seed` can be used to choose between `ones`, `random` or `provided` in the output file, and the random seed used for generating random values respectively. Both arguments are ignored if the output format is not `simcommsys`, while the latter format is ignored if `--values-method` is not specified as `random`.
 
 # Making LDPC systems
 
