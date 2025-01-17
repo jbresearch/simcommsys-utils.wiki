@@ -207,20 +207,22 @@ map_straight<vector,double>
 ```
 is a template for a system that uses the AWGN channel with BPSK modulation. In this case the `--gf` argument is ignored.
 
-The real type (`float` or `double`) used by the LDPC codec can be specified using an argument `--real-type`, while the sum-product algorithm used can be specified using an argument `--spa-type`. The currently supported sum-product algorithms are
+The real types (`float` or `double`) used by the LDPC codec can be specified using an argument `--real-type`, while the sum-product algorithms used can be specified using an argument `--spa-type`. The currently supported sum-product algorithms are
 - `trad`: This is a reference implementation. It is not efficient and should be avoided in practice.
 - `gdl`: This is a practical implementation of binary/non-binary LDPC decoding on the CPU. It uses Hadamard transform for time complexity speed-up.
 - `gdl_cuda`: This is a CUDA C/C++ port of `gdl`.
+
+Multiple types can be provided as arguments to the `--real-type`, `--gf` and `--spa-type` options; a system file will be created for every possible combination. 
 
 ## Example Usage
 
 The following command:
 ``` bash
 poetry run simcommsys-utils make-ldpc-systems \
-    --real-type double --gf gf2 --spa-type gdl \
+    --real-type double --real-type float --gf gf2 --gf gf4 --spa-type gdl \
     Codes/Simcommsys Templates/Generic Systems
 ```
-will create one system file for every combination of template file and code file found in `Templates/Generic` and `Codes/Simcommsys` respectively. The generated system files will use `gdl` as the SPA, and will use `double` as the internal floating point type for the SPA.
+will create one system file for every combination of template file and code file found in `Templates/Generic` and `Codes/Simcommsys`, and for each combination of `--real-type`, `--gf` and `--spa-type`. The generated system files will therefore all use `gdl` as the SPA, and some will use `double`, while others use `float` as the internal real type for the SPA.
 
 # Making simulators and timers
 
