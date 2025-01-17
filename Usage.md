@@ -171,6 +171,57 @@ If `simcommsys` is the required output format, the two flags `--values-method` a
 
 # Making LDPC systems
 
+It is often useful to test a particular LDPC code using a variety of communication systems. `simcommsys-utils` supports this by providing a way of combining LDPC codes (in Simcommsys format) and system templates into a single system file using the `simcommsys-utils make-ldpc-systems` command.
+
+A system template consists of a text file which contains all components of a Simcommsys system file apart from the LDPC code itself. For example a text file with the contents:
+``` txt
+commsys<{gf},vector>
+# Version
+1
+# Single channel?
+1
+## Channel
+qsc<{gf}>
+## Modem
+direct_blockmodem<{gf},vector,double>
+## Mapper
+map_straight<vector,double>
+```
+represents a communication system with a q-ary symmetric channel. This example also illustrates the use of the `{gf}` placeholder; this will get substituted with an actual value for the Galois field supplied using the `--gf` argument (set by default to the binary field `gf2`).
+
+It is not always necessary to use the latter placeholder, for example, the following text file:
+``` txt
+commsys<sigspace,vector>
+# Version
+1
+# Single channel?
+1
+## Channel
+awgn
+## Modem
+mpsk
+# Alphabet size in symbols
+2
+## Mapper
+map_straight<vector,double>
+```
+is a template for a system that uses the AWGN channel with BPSK modulation. In this case the `--gf` argument is ignored.
+
+The real type (`float` or `double`) used by the LDPC codec can be specified using an argument `--real-type`, while the sum-product algorithm used can be specified using an argument `--spa-type`. The currently supported sum-product algorithms are
+- `trad`: This is a reference implementation. It is not efficient and should be avoided in practice.
+- `gdl`: This is a practical implementation of binary/non-binary LDPC decoding on the CPU. It uses Hadamard transform for time complexity speed-up.
+- `gdl_cuda`: This is a CUDA C/C++ port of `gdl`.
+
+## Example Usage
+
+The following command:
+``` bash
+poetry run simcommsys-utils make-ldpc-systems \
+    --real-type double --gf gf2 --spa-type gdl \
+    Codes/Simcommsys Templates/Generic Systems
+```
+will create one system file for every combination of template file and code file found in `Templates/Generic` and `Codes/Simcommsys` respectively. The generated system files will use `gdl` as the SPA, and will use `double` as the internal floating point type for the SPA.
+
 # Making simulators and timers
 
 # Running jobs
