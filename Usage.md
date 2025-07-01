@@ -310,8 +310,6 @@ There are multiple options for populating the `executor` section:
 
     TODO
 
-TODO: Add notes on SLURM output files and things like this
-
 ### Specifying jobs
 
 The `jobs` section is split into a number of groups:
@@ -415,6 +413,14 @@ In addition, at the end of each job group the user can/must specify a number of 
     - `cpus_per_task`: Number of CPUs assigned to each SLURM job. This parameter is optional and has a default of 1.
 
 - TODO add docs for `slurm_masterslave`
+
+One thing which is unclear from the above is the output filename for each run of the simulator. 
+
+If the `param_ranges` option is specified, there is just one run of Simcommsys for every simulator file matched by `rgx` or `glob`, and the results are output to a file with the same filename as the simulator file but ending with `.json` instead of `.txt`. (The results file is always placed underneath `results_dir`.)
+
+On the other hand, if `params` is specified, there is one Simcommsys run for every parameter combination for every simulator file. In this case, the output filename consists of the simulator file (sans the `.txt` suffix), followed by `.`, followed by a `:`-seperated list of the parameters in the combination (in scientific format), followed by `.json`.
+
+When using SLURM (without the master-slave system), each SLURM job is named in a similar manner to the results file of the corresponding Simcommsys run, except without the `.json` suffix.
 
 ## Running jobs in a job file
 
