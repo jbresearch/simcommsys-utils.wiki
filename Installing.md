@@ -16,7 +16,7 @@ If you want to use `simcommsys-utils` within a project which does not have Pytho
 [tool.poetry]
 name = "simulations"
 version = "0.1.0"
-description = "Repo for Simcommsys simulations"
+description = "Repo for Simcommsys simulator files and results"
 # change this to your name and email
 authors = ["Mark Mizzi <mark.mizzi.19@um.edu.mt>"]
 # license you are using with your project
