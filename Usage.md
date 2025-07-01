@@ -254,3 +254,92 @@ poetry run simcommsys-utils make-timers Systems Timers
 generates a timer file in the output directory `Timers` for every system file in `Systems`.
 
 # Running jobs
+
+Simcommsys jobs are run in a variety of execution contexts, and the logic for invoking Simcommsys has become rather complex over the years. For this reason, it makes sense to have a declarative way of invoking Simcommsys which can be committed to project-specific repositories.
+
+`simcommsys-utils` provides this functionality through the `run-jobs` command which, given a job file (a YAML file with a certain syntax), invokes Simcommsys from the information in this file.
+
+## Job file syntax
+
+Job files are YAML files with data split into two main sections:
+
+``` yaml
+executor:
+    # This section contains data specific to the execution context in which Simcommsys should be run
+jobs:
+    # This section contains data specific to how Simcommsys is invoked (parameter ranges, error floors, etc...)
+```
+
+### Execution context
+
+There are multiple options for populating the `executor` section:
+
+- Running simcommsys jobs locally (on same machine as the `simcommsys-utils` invocation and with `-e local` flag specified in Simcommsys), can be done using the following syntax:
+    
+    ``` yaml
+    executor:
+        type: local
+        memlimit_gb: <int | None>
+    ```
+    
+    where `memlimit_gb` specifies the maximum memory usage. Note that this parameter is optional and by default no limit is set.
+
+- Running simcommsys jobs using the master-slave system (with both master and slave running on the same machine as the `simcommsys-utils` invocation), can be done using the following syntax:
+    
+    ``` yaml
+    executor:
+        type: masterslave
+        memlimit_gb: <int>
+        port: <int | str>
+        workers: <int | str>
+    ```
+
+    where `memlimit_gb`, `port` and `workers` specify the maximum memory usage (per worker in GB), the TCP port used by the master, and the number of slaves respectively.
+
+    Note that all parameters are optional and have default values of `None` (meaning no limit on memory usage is set), `3008` and the number of available cores respectively.
+
+    Note also that under this execution context, each Simcommsys job will be run sequentially, so as to not consume too many system resources. Pressing `Ctrl+C` during execution of a Simcommsys job will stop the entire process.
+
+- Running simcommsys jobs in Slurm without using the master-slave system (i.e. with the `-e local` flag specified) can be done using the following syntax:
+
+    ``` yaml
+    executor:
+        type: slurm
+        partition: <str>
+        gres: <list of str>
+        memlimit_gb: <int>
+        timeout_mins: <int>
+        nodelist: <list of str | str | None>
+        cpus_per_task: <int | None>
+    ```
+    
+    where each parameter has the following meaning:
+    - `partition`: The SLURM partition used.
+    - `gres`: A YAML list of strings specifying generic resources that should be allocated to the SLURM job. Contact your cluster administrator to see what valid strings can be supplied to this parameter.
+    - `memlimit_gb`: The maximum memory usage assigned to each SLURM job.
+    - `timeout_mins`: The maximum running time for the SLURM job in minutes.
+    - `nodelist`: The list of nodes (or a single node) which the SLURM job can run on. Note that due to a quirk in how `sbatch` v21 works, `simcommsys-utils` assigns Simcommsys jobs to nodes in `nodelist` itself rather than delegating this work to the `sbatch` scheduler. This may result in non-optimal node assignment. This parameter is optional and has a default of `None`, in which case the Simcommsys job can be assigned to any node in the cluster.
+    - `cpus_per_task`: Number of CPUs assigned to each SLURM job. This parameter is optional and has a default of 1.
+
+- Running Simcommsys jobs in Slurm with the master-slave system can be done using the following syntax:
+
+    ``` yaml
+    executor:
+        type: slurm_masterslave
+    ```
+
+    TODO
+
+### Specifying jobs
+
+The `jobs` section is split into a number of groups:
+
+``` yaml
+jobs:
+    groupname1:
+        # ...
+    groupname2:
+        # ...
+```
+
+where each group represents one or more similar Simcommsys jobs.
