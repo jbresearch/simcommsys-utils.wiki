@@ -279,47 +279,27 @@ There are multiple options for populating the `executor` section:
     ``` yaml
     executor:
         type: local
-        memlimit_gb: <int | None>
     ```
-    
-    where `memlimit_gb` specifies the maximum memory usage. Note that this parameter is optional and by default no limit is set.
 
 - Running simcommsys jobs using the master-slave system (with both master and slave running on the same machine as the `simcommsys-utils` invocation), can be done using the following syntax:
     
     ``` yaml
     executor:
         type: masterslave
-        memlimit_gb: <int>
-        port: <int | str>
-        workers: <int | str>
     ```
 
-    where `memlimit_gb`, `port` and `workers` specify the maximum memory usage (per worker in GB), the TCP port used by the master, and the number of slaves respectively.
-
-    Note that all parameters are optional and have default values of `None` (meaning no limit on memory usage is set), `3008` and the number of available cores respectively.
-
-    Note also that under this execution context, each Simcommsys job will be run sequentially, so as to not consume too many system resources. Pressing `Ctrl+C` during execution of a Simcommsys job will stop the entire process.
+    Note that under this execution context, each Simcommsys job will be run sequentially, so as to not consume too many system resources. Pressing `Ctrl+C` during execution of a Simcommsys job will stop the entire process.
 
 - Running simcommsys jobs in Slurm without using the master-slave system (i.e. with the `-e local` flag specified) can be done using the following syntax:
 
     ``` yaml
     executor:
         type: slurm
-        partition: <str>
-        gres: <list of str>
-        memlimit_gb: <int>
-        timeout_mins: <int>
-        nodelist: <list of str | str | None>
-        cpus_per_task: <int | None>
+        email: <str>
+        account: <str>
     ```
     
-    where each parameter has the following meaning:
-    - `partition`: The SLURM partition used.
-    - `gres`: A YAML list of strings specifying generic resources that should be allocated to the SLURM job. Contact your cluster administrator to see what valid strings can be supplied to this parameter.
-    - `memlimit_gb`: The maximum memory usage assigned to each SLURM job.
-    - `timeout_mins`: The maximum running time for the SLURM job in minutes.
-    - `nodelist`: The list of nodes (or a single node) which the SLURM job can run on. Note that due to a quirk in how `sbatch` v21 works, `simcommsys-utils` assigns Simcommsys jobs to nodes in `nodelist` itself rather than delegating this work to the `sbatch` scheduler. This may result in non-optimal node assignment. This parameter is optional and has a default of `None`, in which case the Simcommsys job can be assigned to any node in the cluster.
-    - `cpus_per_task`: Number of CPUs assigned to each SLURM job. This parameter is optional and has a default of 1.
+    where `email` and `account` specify the email address used for SLURM notifications, and the SLURM account used to submit jobs respectively.
 
 - Running Simcommsys jobs in Slurm with the master-slave system can be done using the following syntax:
 
@@ -329,6 +309,8 @@ There are multiple options for populating the `executor` section:
     ```
 
     TODO
+
+TODO: Add notes on SLURM output files and things like this
 
 ### Specifying jobs
 
@@ -343,3 +325,113 @@ jobs:
 ```
 
 where each group represents one or more similar Simcommsys jobs.
+
+For each job group, the parameters are:
+``` yaml
+jobs:
+    groupname1:
+        base_dir: <str>
+        glob: <glob-str>
+        rgx: <rgx-str>
+        output_dir: <str>
+        params: <list of list of float>
+        param_ranges: <list of str>
+        confidence: <float>
+        relative_error: <float>
+        floor_min: <float>
+        simcommsys_tag: <str>
+        simcommsys_type: <"release" | "debug" | "profile">
+```
+
+where each of these parameters have the following meaning:
+
+- `base_dir` is the "base" directory of the input files to Simcommsys. `glob` or `rgx` will match files relative to this directory. If `base_dir` is not an absolute directory, then it will be considered relative to the directory containing the YAML job file. This parameter is optional and if not specified, it defaults to the directory containing the YAML job file.
+
+- `glob` is a glob regex string which is used to find simulator files underneath `base_dir`. One of `glob` or `rgx` must be specified. If both are specified, `rgx` takes precedent and `glob` is ignored.
+
+- `rgx` is a Python regex string which is used to find simulator files underneath `base_dir`. One of `glob` or `rgx` must be specified. If both are specified, `rgx` takes precedent and `glob` is ignored.
+
+- `output_dir` is the output directory for Simcommsys runs. If not absolute, the output directory is considered relative to the directory containing the YAML job file. Must be specified. 
+
+- `params` is a list of parameter combinations. If specified, then for every simulator file matched by `rgx` or `glob`, an individual Simcommsys run is invoked with every parameter combination in `params`. Exactly one of `params` or `param_ranges` must be specified.
+
+- `param_ranges` is a list of strings containing parameter ranges. Simcommsys accepts parameter ranges which obey the syntax `"<start>:<step>:<stop>:arithmetic"` or `"<start>:<step>:<stop>:geometric"` where `<start>`, `<step>`, and `<stop>` are floats. If specified, then each simulator file matched by `rgx` or `glob` is invoked a single time with the parameters specified in `param_ranges`. Exactly one of `params` or `param_ranges` must be specified.
+
+- `confidence` is the value of the `--confidence` Simcommsys parameter that each simulation in the group is invoked with. Must be specified.
+
+- `relative_error` is the value of the `--relative-error` Simcommsys parameter that each simulation in the group is invoked with. Must be specified.
+
+- `floor_min` is the value of the `--floor-min` Simcommsys parameter that each simulation in the group is invoked with. Must be specified.
+
+- `simcommsys_tag` is the Simcommsys binary tag. When Simcommsys is compiled, the produced binaries have the format `simcommsys.<tag>.<build-type>`, where `<tag>` depends on the branch and certain build parameters. `simcommsys_tag` should be set to the value of `<tag>` of the Simcommsys binary that you wish to run each simulation with. Must be specified.
+
+- `simcommsys_type` is the Simcommsys build type. When Simcommsys is compiled, the produced binaries have the format `simcommsys.<tag>.<build-type>`, where `<build-type>` is either `debug`, `release` or `profile`. `simcommsys_tag` should be set to the value of `<tag>` of the Simcommsys binary that you wish to run each simulation with. Must be specified.
+
+In addition, at the end of each job group the user can/must specify a number of parameters that are specific to the execution context, and detail further constraints on jobs in the group. These parameters depend on the execution context:
+
+- If `executor.type` is `local`, available parameters are:
+    ``` yaml
+    jobs:
+        groupname1:
+            # ...
+            memlimit_gb: <int | None>
+    ```
+    
+    where `memlimit_gb` specifies the maximum memory usage. Note that this parameter is optional and by default no limit is set.
+
+- If `executor.type` is `masterslave`, available parameters are:
+    ``` yaml
+    jobs:
+        groupname1:
+            # ...
+            memlimit_gb: <int>
+            port: <int | str>
+            workers: <int | str>
+    ```
+
+    where `memlimit_gb`, `port` and `workers` specify the maximum memory usage (per worker in GB), the TCP port used by the master, and the number of slaves respectively.
+
+    Note that all parameters are optional and have default values of `None` (meaning no limit on memory usage is set), `3008` and the number of available cores respectively.
+            
+- If `executor.type` is `slurm`, available parameters are:
+    ``` yaml
+    jobs:
+        groupname1:
+            # ...
+            partition: <str>
+            gres: <list of str>
+            memlimit_gb: <int>
+            timeout_mins: <int>
+            nodelist: <list of str | str | None>
+            cpus_per_task: <int | None>
+    ```
+    
+    where each parameter has the following meaning:
+    - `partition`: The SLURM partition used.
+    - `gres`: A YAML list of strings specifying generic resources that should be allocated to the SLURM job. Contact your cluster administrator to see what valid strings can be supplied to this parameter.
+    - `memlimit_gb`: The maximum memory usage assigned to each SLURM job.
+    - `timeout_mins`: The maximum running time for the SLURM job in minutes.
+    - `nodelist`: The list of nodes (or a single node) which the SLURM job can run on. Note that due to a quirk in how `sbatch` v21 works, `simcommsys-utils` assigns Simcommsys jobs to nodes in `nodelist` itself rather than delegating this work to the `sbatch` scheduler. This may result in non-optimal node assignment. This parameter is optional and has a default of `None`, in which case the Simcommsys job can be assigned to any node in the cluster.
+    - `cpus_per_task`: Number of CPUs assigned to each SLURM job. This parameter is optional and has a default of 1.
+
+- TODO add docs for `slurm_masterslave`
+
+## Running jobs in a job file
+
+In order to run jobs in a certain job file, say `jobs.yaml`, the following command can be used:
+
+``` bash
+poetry run simcommsys-utils run-jobs --config-file jobs.yaml
+```
+
+If you only wish to run only certain specific groups from `jobs.yaml`, you can use the `--group` option to specify the groups you want to run. For example if `jobs.yaml` contains three groups `ecc-timers`, `ecc-sims`, and `mod-timers`, you can run just the first two groups by using:
+
+``` bash
+poetry run simcommsys-utils run-jobs --config-file jobs.yaml --group ecc-timers --group ecc-sims
+```
+
+If you wish to see the commands that will be executed to start/run the Simcommsys jobs without actually running them, you can use the `--dry-run` option:
+
+``` bash
+poetry run simcommsys-utils run-jobs --config-file jobs.yaml --dry-run
+```
