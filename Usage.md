@@ -441,3 +441,5 @@ If you wish to see the commands that will be executed to start/run the Simcommsy
 ``` bash
 poetry run simcommsys-utils run-jobs --config-file jobs.yaml --dry-run
 ```
+
+Note that when using the SLURM execution contexts, it is expected that these commands are run from the head node (the node from which SLURM jobs can be submitted using `sbatch`).
