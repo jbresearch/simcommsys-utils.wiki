@@ -1,3 +1,24 @@
+<!--
+Copyright (c) 2025 Mark Mizzi
+
+This file is part of SimCommSys.
+
+SimCommSys is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+SimCommSys is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with SimCommSys.  If not, see <http://www.gnu.org/licenses/>.
+-->
+
+**Author:** Mark Mizzi
+
 # Converting between parity check matrix formats
 
 The `convert-pchk` subcommand can be used to convert LDPC parity check (or generator) matrices from one format to another.
@@ -168,6 +189,10 @@ The line containing `provided` in the example above specifies how non-zero value
 - `provided` means that every non-zero element in the parity check matrix is specified in the file itself. Unless this option is specified, the file should NOT contain any rows with non-zero values, as shown in the example above.
 
 If `simcommsys` is the required output format, the two flags `--values-method` and `--random-seed` can be used to choose between `ones`, `random` or `provided` in the output file, and the random seed used for generating random values respectively. Both arguments are ignored if the output format is not `simcommsys`, while the latter format is ignored if `--values-method` is not specified as `random`.
+
+# Checking validity of a parity check matrix file
+
+The `check-pchk` command can be used to check the validity of an input parity check matrix file. Many of the arguments are analogous to arguments for `convert-pchk`.
 
 # Making LDPC systems
 

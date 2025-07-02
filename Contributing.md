@@ -1,6 +1,25 @@
-# Contributing
+<!--
+Copyright (c) 2025 Mark Mizzi
 
-## Adding new executors
+This file is part of SimCommSys.
+
+SimCommSys is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+SimCommSys is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with SimCommSys.  If not, see <http://www.gnu.org/licenses/>.
+-->
+
+**Author:** Mark Mizzi
+
+# Adding new executors
 
 The main reason for extending `simcommsys-utils` is to add support for new execution contexts. This section provides a guide on how to do this.
 
@@ -13,7 +32,7 @@ class MySimcommsysExecutor(SimcommsysExecutor):
     ...
 ```
 
-### Implementing the `run()` method
+## Implementing the `run()` method
 
 `SimcommsysExecutor` contains just one method which needs to be implemented by the subclass:
 
@@ -79,7 +98,7 @@ Note also that if you are using a type checker, you must add a `# type:ignore` c
 
 When implementing the `run()` method, you do not need to construct Simcommsys commands yourself. Instead you can use the protected method `SimcommsysExecutor._get_simcommsys_cmd()` which returns a string containing the Simcommsys invocation (except for the `-e` parameter, which usually depends on the executor being used).
 
-### Constructor for the custom executor
+## Constructor for the custom executor
 
 Another place where you can customize your executor is by implementing the `__init__` method. Here you can specify any keyword arguments which can/must be included under the `executor:` section of a YAML job file.
 
@@ -113,7 +132,7 @@ Once again, arguments which do not have a default are mandatory (must appear in 
 
 When implementing an executor, you must choose which parameters you place in the `__init__` method, and which ones you place in the `run()` method. The choice is not always obvious, but keep in mind that parameters in the `run()` method can (and must) be customized per job group, whereas ones in the `__init__` method are "global", i.e. they apply to every run performed by the executor.
 
-### Registering your executor
+## Registering your executor
 
 In a YAML job file, the executor class is indicated by the `executor.type` option (see [Usage instructions](/usage)). The `SimcommsysExecutorType` enum in `executors.py` acts as a translator between the string value given in `executor.type` and the actual `SimcommsysExecutor` subclass.
 
