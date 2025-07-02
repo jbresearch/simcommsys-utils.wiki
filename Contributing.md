@@ -44,7 +44,7 @@ class SimcommsysExecutor(abc.ABC):
     def run(
         self,
         simcommsys_tag: str,
-        simcommsys_type: Literal["debug", "release"],
+        simcommsys_type: SimcommsysBuildType,
         jobs: list[SimcommsysJob],
         dry_run: bool = False,
         **jobparams,
@@ -68,7 +68,7 @@ class SlurmSimcommsysExecutor(SimcommsysExecutor):
     def run(  # type:ignore
         self,
         simcommsys_tag: str,
-        simcommsys_type: Literal["debug", "release"],
+        simcommsys_type: SimcommsysBuildType,
         jobs: list[SimcommsysJob],
         dry_run: bool = False,
         *,
