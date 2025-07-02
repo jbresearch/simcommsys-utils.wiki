@@ -279,7 +279,14 @@ There are multiple options for populating the `executor` section:
     ``` yaml
     executor:
         type: local
+        workers: <int>
     ```
+
+    where the `workers` parameter specifies the number of parallel workers which are used to run a single job group (see below). This parameter is optional and defaults to the number of available cores in the system.
+
+    Note that if this execution context is used, the tool will run each job group (see below) sequentially, using a number of `multiprocessing` workers (as indicated by `workers`) to process the jobs in an individual group.
+
+    Failure in one of the jobs will cause a failure in the entire invocation.
 
 - Running simcommsys jobs using the master-slave system (with both master and slave running on the same machine as the `simcommsys-utils` invocation), can be done using the following syntax:
     
@@ -290,6 +297,8 @@ There are multiple options for populating the `executor` section:
 
     Note that under this execution context, each Simcommsys job will be run sequentially, so as to not consume too many system resources. Pressing `Ctrl+C` during execution of a Simcommsys job will stop the entire process.
 
+    Failure of a single job will cause failure of the entire command.
+
 - Running simcommsys jobs in Slurm without using the master-slave system (i.e. with the `-e local` flag specified) can be done using the following syntax:
 
     ``` yaml
@@ -297,9 +306,16 @@ There are multiple options for populating the `executor` section:
         type: slurm
         email: <str>
         account: <str>
+        cancel_on_failure: <bool>
     ```
     
     where `email` and `account` specify the email address used for SLURM notifications, and the SLURM account used to submit jobs respectively.
+
+    Under this execution context, the tool will submit each Simcommsys job to a cluster using `sbatch`. It will not wait for the jobs to finish but will exit. Progress on jobs is sent via email by SLURM to the account indicated by `email`.
+
+    `cancel_on_failure` is an optional argument which indicates what should happen when an `sbatch` invocation fails. By default it is `True`, indicating that when a single `sbatch` invocation fails, all previously submitted jobs **in the same job group** (see below) will be canceled and the tool will exit. If set to `False`, errors in `sbatch` invocations are ignored.
+
+    The point of this option is that if some `sbatch` invocation fails we have no easy way of resubmitting just the failed invocation from that group once we fix the issue, but we can use the `--group` option (see below) to resubmit just that job group.
 
 - Running Simcommsys jobs in Slurm with the master-slave system can be done using the following syntax:
 
