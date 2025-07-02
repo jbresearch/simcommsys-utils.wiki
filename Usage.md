@@ -422,7 +422,7 @@ In addition, at the end of each job group the user can/must specify a number of 
     
     where each parameter has the following meaning:
     - `partition`: The SLURM partition used.
-    - `gres`: A YAML list of strings specifying generic resources that should be allocated to the SLURM job. Contact your cluster administrator to see what valid strings can be supplied to this parameter.
+    - `gres`: A YAML list of strings specifying generic resources that should be allocated to the SLURM job. Contact your cluster administrator to see what valid strings can be supplied to this parameter. Optional, by default it is set to `None`.
     - `memlimit_gb`: The maximum memory usage assigned to each SLURM job.
     - `timeout_mins`: The maximum running time for the SLURM job in minutes.
     - `nodelist`: The list of nodes (or a single node) which the SLURM job can run on. Note that due to a quirk in how `sbatch` v21 works, `simcommsys-utils` assigns Simcommsys jobs to nodes in `nodelist` itself rather than delegating this work to the `sbatch` scheduler. This may result in non-optimal node assignment. This parameter is optional and has a default of `None`, in which case the Simcommsys job can be assigned to any node in the cluster.
