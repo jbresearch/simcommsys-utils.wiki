@@ -260,6 +260,8 @@ The user must specify the type of result required using the `--resultscollector`
 
 If the decoder used in the simulated system is iterative, the user can also specify whether they want the simulator generated to output results from every iteration (using the `--analyze-decode-iters` flag; this is the default) or to output the final result only (using the `--no-analyze-decode-iters` flag).
 
+In addition, the user must specify the Simcommsys tag and build type that will be used to run the simulator file using the `--simcommsys-tag` and `--simcommsys-build-type` flags resp.
+
 Users can also generate timer files for each system file in a particular directory using the `make-timers` command.
 
 ## Example Usage
