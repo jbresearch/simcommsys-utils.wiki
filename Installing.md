@@ -28,11 +28,11 @@ curl -sSL https://install.python-poetry.org | python3 -
 
 `simcommsys-utils` can be added to any Poetry project by running
 ``` bash
-poetry add ssh://git@dsrg-ict.research.um.edu.mt:2222/simcommsys/simcommsys-utils.git
+poetry add 'ssh://git@dsrg-ict.research.um.edu.mt:2222/simcommsys/simcommsys-utils.git'
 ```
-in the directory containing the project's `pyproject.toml`
+in the directory containing the project's `pyproject.toml`.
 
-If you want to use `simcommsys-utils` within a project which does not have Python code (i.e. you are using Poetry simply to access `simcommsys-utils`), you can use the following `pyproject.toml` as a template for your project:
+Otherwise, if you want to use `simcommsys-utils` within a project which does not already have Python code (i.e. you are using Poetry simply to access `simcommsys-utils`), you can use the following `pyproject.toml` as a template for your project:
 ``` toml
 [tool.poetry]
 name = "simulations"
