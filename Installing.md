@@ -26,7 +26,7 @@ On Ubuntu 22.04 or 24.04, Poetry should be installed globally (outside of a venv
 curl -sSL https://install.python-poetry.org | python3 -
 ```
 
-`simcommsys-utils` can be added to any Poetry project by running
+`simcommsys-utils` can be added to any pre-existing Poetry project by running
 ``` bash
 poetry add 'ssh://git@dsrg-ict.research.um.edu.mt:2222/simcommsys/simcommsys-utils.git'
 ```
@@ -56,3 +56,10 @@ simcommsys-utils = { git = "ssh://git@dsrg-ict.research.um.edu.mt:2222/simcommsy
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 ```
+
+After placing this in the root directory for your project, simply install `simcommsys-utils` by running:
+```bash
+poetry install
+```
+
+The auto-generated `poetry.lock` should be committed to your repository as it contains versioning constraints for transitive dependencies.
