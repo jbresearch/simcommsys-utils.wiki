@@ -39,12 +39,13 @@ class MySimcommsysExecutor(SimcommsysExecutor):
 ``` py
 class SimcommsysExecutor(abc.ABC):
     # ...
-    
+
     @abc.abstractmethod
     def run(
         self,
-        simcommsys_tag: str,
-        simcommsys_type: SimcommsysBuildType,
+        build_version: str,
+        build_variant: str,
+        build_config: SimcommsysBuildConfig,
         jobs: list[SimcommsysJob],
         dry_run: bool = False,
         **jobparams,
@@ -55,7 +56,7 @@ class SimcommsysExecutor(abc.ABC):
         raise NotImplementedError
 ```
 
-This method is responsible for running an individual job group specified in a YAML job file (see [Usage instructions](/usage)). A specification of each job in the group is passed via the `jobs` argument. `simcommsys_tag` and `simcommsys_type` indicate the Simcommsys binary to be used.
+This method is responsible for running an individual job group specified in a YAML job file (see [Usage instructions](/usage)). A specification of each job in the group is passed via the `jobs` argument. `build_version`, `build_variant`, and `build_config` indicate the Simcommsys binary to be used.
 
 In the subclass implementation of `run()`, `**jobparams` should be replaced with any keyword arguments that your executor should support for job groups.
 
@@ -67,8 +68,9 @@ class SlurmSimcommsysExecutor(SimcommsysExecutor):
 
     def run(  # type:ignore
         self,
-        simcommsys_tag: str,
-        simcommsys_type: SimcommsysBuildType,
+        build_version: str,
+        build_variant: str,
+        build_config: SimcommsysBuildConfig,
         jobs: list[SimcommsysJob],
         dry_run: bool = False,
         *,
@@ -86,7 +88,7 @@ jobs:
     mygroup:
         # ...
         partition: "mypartition"
-        gres: 
+        gres:
             - "gpu:ampere:1"
         memlimit_gb: 100
         # ...
@@ -107,10 +109,10 @@ Taking `SlurmSimcommsysExecutor` as an example, once again, we have:
 ``` py
 class SlurmSimcommsysExecutor(SimcommsysExecutor):
     def __init__(
-        self, 
-        *, 
-        email: str, 
-        account: str, 
+        self,
+        *,
+        email: str,
+        account: str,
         cancel_on_failure: bool = True
     ):
         self.email = email

@@ -47,7 +47,7 @@ Parity check matrices in flat text format have one line per row of the matrix, w
 1,0,1,1,0,1,0
 0,1,1,1,0,0,1
 ```
-specifies the parity check matrix of the 7-4 Hamming code, with the delimiter being `','`. 
+specifies the parity check matrix of the 7-4 Hamming code, with the delimiter being `','`.
 
 The delimiters of input and output files in flat format used with `simcommsys-utils convert-pchk` can be specified using `--in-delimiter` and `--out-delimiter` respectively.
 
@@ -129,7 +129,7 @@ When `--to-format` is `alist`, `simcommsys-utils convert-pchk` will check whethe
 
 `simcommsys` is the representation used internally by Simcommsys. It has some similarity with the `alist` format. For example a file containing:
 ``` txt
-# Length (n) 
+# Length (n)
 7
 # Number of parity checks (m)
 3
@@ -237,7 +237,7 @@ The real types (`float` or `double`) used by the LDPC codec can be specified usi
 - `gdl`: This is a practical implementation of binary/non-binary LDPC decoding on the CPU. It uses Hadamard transform for time complexity speed-up.
 - `gdl_cuda`: This is a CUDA C/C++ port of `gdl`.
 
-Multiple types can be provided as arguments to the `--real-type`, `--gf` and `--spa-type` options; a system file will be created for every possible combination. 
+Multiple types can be provided as arguments to the `--real-type`, `--gf` and `--spa-type` options; a system file will be created for every possible combination.
 
 ## Example Usage
 
@@ -260,7 +260,7 @@ The user must specify the type of result required using the `--resultscollector`
 
 If the decoder used in the simulated system is iterative, the user can also specify whether they want the simulator generated to output results from every iteration (using the `--analyze-decode-iters` flag; this is the default) or to output the final result only (using the `--no-analyze-decode-iters` flag).
 
-In addition, the user must specify the Simcommsys tag and build type that will be used to run the simulator file using the `--simcommsys-tag` and `--simcommsys-build-type` flags resp.
+In addition, the user must specify the Simcommsys build version, variant and configuration that will be used to run the simulator file using the `--build-version`, `--build-variant` and `--build-config` flags respectively.
 
 Users can also generate timer files for each system file in a particular directory using the `make-timers` command.
 
@@ -302,7 +302,7 @@ jobs:
 There are multiple options for populating the `executor` section:
 
 - Running simcommsys jobs locally (on same machine as the `simcommsys-utils` invocation and with `-e local` flag specified in Simcommsys), can be done using the following syntax:
-    
+
     ``` yaml
     executor:
         type: local
@@ -316,7 +316,7 @@ There are multiple options for populating the `executor` section:
     Failure in one of the jobs will cause a failure in the entire invocation.
 
 - Running simcommsys jobs using the master-slave system (with both master and slave running on the same machine as the `simcommsys-utils` invocation), can be done using the following syntax:
-    
+
     ``` yaml
     executor:
         type: masterslave
@@ -335,7 +335,7 @@ There are multiple options for populating the `executor` section:
         account: <str>
         cancel_on_failure: <bool>
     ```
-    
+
     where `email` and `account` specify the email address used for SLURM notifications, and the SLURM account used to submit jobs respectively.
 
     Under this execution context, the tool will submit each Simcommsys job to a cluster using `sbatch`. It will not wait for the jobs to finish but will exit. Progress on jobs is sent via email by SLURM to the account indicated by `email`.
@@ -380,8 +380,9 @@ jobs:
         confidence: <float>
         relative_error: <float>
         floor_min: <float>
-        simcommsys_tag: <str>
-        simcommsys_type: <"release" | "debug" | "profile">
+        build_version: <str>
+        build_variant: <str>
+        build_config: <"release" | "debug" | "profile">
 ```
 
 where each of these parameters have the following meaning:
@@ -392,7 +393,7 @@ where each of these parameters have the following meaning:
 
 - `rgx` is a Python regex string which is used to find simulator files underneath `base_dir`. One of `glob` or `rgx` must be specified. If both are specified, `rgx` takes precedent and `glob` is ignored.
 
-- `output_dir` is the output directory for Simcommsys runs. If not absolute, the output directory is considered relative to the directory containing the YAML job file. Must be specified. 
+- `output_dir` is the output directory for Simcommsys runs. If not absolute, the output directory is considered relative to the directory containing the YAML job file. Must be specified.
 
 - `params` is a list of parameter combinations. If specified, then for every simulator file matched by `rgx` or `glob`, an individual Simcommsys run is invoked with every parameter combination in `params`. Exactly one of `params` or `param_ranges` must be specified.
 
@@ -404,9 +405,12 @@ where each of these parameters have the following meaning:
 
 - `floor_min` is the value of the `--floor-min` Simcommsys parameter that each simulation in the group is invoked with. Must be specified.
 
-- `simcommsys_tag` is the Simcommsys binary tag. When Simcommsys is compiled, the produced binaries have the format `simcommsys.<tag>.<build-type>`, where `<tag>` depends on the branch and certain build parameters. `simcommsys_tag` should be set to the value of `<tag>` of the Simcommsys binary that you wish to run each simulation with. Must be specified.
+- `build_version` is the Simcommsys build version. When Simcommsys is compiled, the produced binaries have the format `simcommsys.<version>.<variant>.<config>`, where `<version>` is the build version or commit specifier. `build_version` should be set to the value of `<version>` of the Simcommsys binary that you wish to run each simulation with. Must be specified.
 
-- `simcommsys_type` is the Simcommsys build type. When Simcommsys is compiled, the produced binaries have the format `simcommsys.<tag>.<build-type>`, where `<build-type>` is either `debug`, `release` or `profile`. `simcommsys_tag` should be set to the value of `<tag>` of the Simcommsys binary that you wish to run each simulation with. Must be specified.
+- `build_variant` is the Simcommsys build variant. When Simcommsys is compiled, the produced binaries have the format `simcommsys.<version>.<variant>.<config>`, where `<variant>` is the build variant, depending on system architecture and included libraries. `build_variant` should be set to the value of `<variant>` of the Simcommsys
+ binary that you wish to run each simulation with. Must be specified.
+
+- `build_config` is the Simcommsys build configuration. When Simcommsys is compiled, the produced binaries have the format `simcommsys.<version>.<variant>.<config>`, where `<config>` is the build configuration (`release`, `debug`, or `profile`). `build_config` should be set to the value of `<config>` of the Simcommsys binary that you wish to run each simulation with. Must be specified.
 
 In addition, at the end of each job group the user can/must specify a number of parameters that are specific to the execution context, and detail further constraints on jobs in the group. These parameters depend on the execution context:
 
@@ -417,7 +421,7 @@ In addition, at the end of each job group the user can/must specify a number of 
             # ...
             memlimit_gb: <int | None>
     ```
-    
+
     where `memlimit_gb` specifies the maximum memory usage. Note that this parameter is optional and by default no limit is set.
 
 - If `executor.type` is `masterslave`, available parameters are:
@@ -433,7 +437,7 @@ In addition, at the end of each job group the user can/must specify a number of 
     where `memlimit_gb`, `port` and `workers` specify the maximum memory usage (per worker in GB), the TCP port used by the master, and the number of slaves respectively.
 
     Note that all parameters are optional and have default values of `None` (meaning no limit on memory usage is set), `3008` and the number of available cores respectively.
-            
+
 - If `executor.type` is `slurm`, available parameters are:
     ``` yaml
     jobs:
@@ -446,7 +450,7 @@ In addition, at the end of each job group the user can/must specify a number of 
             nodelist: <list of str | str | None>
             cpus_per_task: <int | None>
     ```
-    
+
     where each parameter has the following meaning:
     - `partition`: The SLURM partition used.
     - `gres`: A YAML list of strings specifying generic resources that should be allocated to the SLURM job. Contact your cluster administrator to see what valid strings can be supplied to this parameter. Optional, by default it is set to `None`.
@@ -457,11 +461,11 @@ In addition, at the end of each job group the user can/must specify a number of 
 
 - TODO add docs for `slurm_masterslave`
 
-One thing which is unclear from the above is the output filename for each run of the simulator. 
+One thing which is not immediately clear from the above is the output filename for each run of the simulator.
 
 If the `param_ranges` option is specified, there is just one run of Simcommsys for every simulator file matched by `rgx` or `glob`, and the results are output to a file with the same filename as the simulator file but ending with `.json` instead of `.txt`. (The results file is always placed underneath `results_dir`.)
 
-On the other hand, if `params` is specified, there is one Simcommsys run for every parameter combination for every simulator file. In this case, the output filename consists of the simulator file (sans the `.txt` suffix), followed by `.`, followed by a `:`-seperated list of the parameters in the combination (in scientific format), followed by `.json`.
+On the other hand, if `params` is specified, there is one Simcommsys run for every parameter combination for every simulator file. In this case, the output filename consists of the simulator file (sans the `.txt` suffix), followed by `.`, followed by a `_`-seperated list of the parameters in the combination (in scientific format), followed by `.json`.
 
 When using SLURM (without the master-slave system), each SLURM job is named in a similar manner to the results file of the corresponding Simcommsys run, except without the `.json` suffix.
 
