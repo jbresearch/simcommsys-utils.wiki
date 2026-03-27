@@ -17,14 +17,15 @@ You should have received a copy of the GNU General Public License
 along with SimCommSys.  If not, see <http://www.gnu.org/licenses/>.
 -->
 
-**Author:** Mark Mizzi
+**Authors:** Mark Mizzi, Johann A. Briffa
 
 The recommended method to use `simcommsys-utils` is to install it using [Poetry](https://python-poetry.org/).
 
-On Ubuntu 22.04 or 24.04, Poetry should be installed globally (outside of a venv) using:
-``` bash
-curl -sSL https://install.python-poetry.org | python3 -
-```
+The reference Linux setup for `simcommsys-utils` is the same as for SimCommSys: an Ubuntu 24.04 LTS (64-bit) server system. In both cases, support for Ubuntu 22.04 LTS is also currently maintained. In addition to the requirements of SimCommSys, you will also need:
+- Python (`python`)
+- Poetry (`python3-poetry`)
+
+These are all available as packages on the standard Ubuntu repositories.
 
 `simcommsys-utils` can be added to any pre-existing Poetry project by running
 ``` bash
@@ -41,7 +42,7 @@ description = "Repo for Simcommsys simulator files and results"
 # change this to your name and email
 authors = ["Mark Mizzi <mark.mizzi.19@um.edu.mt>"]
 # license you are using with your project
-license = "GPLv2"
+license = "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)"
 # location of README
 readme = "README"
 # Indicates to poetry that this project is not a Python package

@@ -19,9 +19,7 @@ along with SimCommSys.  If not, see <http://www.gnu.org/licenses/>.
 
 **Author:** Mark Mizzi
 
-`simcommsys-utils` aids in building and running Simcommsys systems, timers and simulations.
-
-We recommend that you use this package if you wish to run simulations using Simcommsys rather than directly interacting with the binaries.
+`simcommsys-utils` aids in building and running Simcommsys systems, timers and simulations. We recommend that you use this package if you wish to run simulations using Simcommsys rather than directly interacting with the binaries.
 
 Functionality provided by this package includes:
 - Ability to convert between parity check matrix formats
@@ -29,9 +27,7 @@ Functionality provided by this package includes:
 - Ability to build Simcommsys timer and simulator files from Simcommsys sytem files
 - Ability to run large numbers of Simcommsys simulations in a variety of execution contexts (including support for SLURM) using a declarative YAML specification.
 
-This wiki assumes that you are using Ubuntu 22.04 or 24.04 LTS (potentially through WSL).
-
-The package may work for other distros, but these have not been tested.
+This wiki assumes that you are using Ubuntu 22.04 or 24.04 LTS (potentially through WSL). The package may work for other distros, but these have not been tested. If you encounter any issues, please do get in touch, ideally with a pull request correcting the issue.
 
 # Installation instructions
 
